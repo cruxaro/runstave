@@ -1,0 +1,20 @@
+(module
+  (import "runner" "memory" (memory 1 1))
+  (import "runner" "input_size" (func $size (result i32)))
+  (import "runner" "input_read" (func $read (param i32 i32 i32) (result i32)))
+  (import "runner" "output_write" (func $write (param i32 i32) (result i32)))
+  (func (export "run") (result i32)
+    (local $size i32) (local $i i32) (local $b i32)
+    (local.set $size (call $size))
+    (drop (call $read (i32.const 0) (i32.const 0) (local.get $size)))
+    (block $done
+      (loop $loop
+        (br_if $done (i32.ge_u (local.get $i) (local.get $size)))
+        (local.set $b (i32.load8_u (local.get $i)))
+        (if (i32.and (i32.ge_u (local.get $b) (i32.const 97))
+                    (i32.le_u (local.get $b) (i32.const 122)))
+          (then (i32.store8 (local.get $i) (i32.sub (local.get $b) (i32.const 32)))))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $loop)))
+    (drop (call $write (i32.const 0) (local.get $size)))
+    (i32.const 0)))

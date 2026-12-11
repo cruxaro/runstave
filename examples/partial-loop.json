@@ -1,0 +1,9 @@
+{
+  "abi": "runstave/1",
+  "name": "partial-loop",
+  "module": "partial-loop.wasm",
+  "capabilities": ["output.write"],
+  "limits": {"memoryPages": 1, "budgetMs": 1500, "hostCalls": 1},
+  "input": {"format": "bytes", "maxBytes": 0},
+  "output": {"format": "utf8", "maxBytes": 32}
+}

@@ -1,0 +1,9 @@
+{
+  "abi": "runstave/1",
+  "name": "uppercase",
+  "module": "uppercase.wasm",
+  "capabilities": ["input.read", "output.write"],
+  "limits": {"memoryPages": 1, "budgetMs": 1500, "hostCalls": 3},
+  "input": {"format": "utf8", "maxBytes": 4096},
+  "output": {"format": "utf8", "maxBytes": 4096}
+}

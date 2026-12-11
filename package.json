@@ -1,0 +1,12 @@
+{
+  "name": "runstave",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Bounded byte transformations with auditable Wasm plugins",
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "bin": {"runstave": "bin/runstave.js"},
+  "scripts": {"test": "node --test --test-concurrency=1", "examples": "node examples/build.js"},
+  "files": ["bin/", "lib/", "examples/", "docs/"]
+}
