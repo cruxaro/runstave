@@ -4,6 +4,7 @@ import {chmodSync, mkdtempSync, readFileSync, rmSync, symlinkSync} from 'node:fs
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
+import {Worker} from 'node:worker_threads';
 import test from 'node:test';
 import {Audit, sha256} from '../lib/audit.js';
 import {loadPlugin, parseManifest} from '../lib/contract.js';
@@ -63,6 +64,43 @@ test('the deadline after partial output leaves a durable failure receipt and no 
   assert.equal(stored.status, 'budget_exceeded');
   assert.equal(stored.absent, 1);
   raw.close();
+});
+
+test('preflight that uses the elapsed budget skips starting the worker', async (t) => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => {
+    const time = now;
+    now = 25;
+    return time;
+  });
+  const stop = t.mock.method(Worker.prototype, 'terminate');
+  const result = await execute(task('constant', {budgetMs: 25}));
+  assert.equal(result.code, 'budget_exceeded');
+  assert.equal(result.stagedBytes, 0);
+  assert.equal(result.hostCalls, 0);
+  assert.equal(stop.mock.callCount(), 0);
+});
+
+test('worker shutdown rejection still closes the receipt without publishing', async (t) => {
+  const workspace = temp(t);
+  const stopWorker = Worker.prototype.terminate;
+  const stop = t.mock.method(Worker.prototype, 'terminate', async function () {
+    await stopWorker.call(this);
+    throw new Error('Simulated termination rejection');
+  });
+  const job = task('constant');
+  const audit = new Audit(workspace);
+  try {
+    const id = audit.begin(job);
+    const result = await execute(job);
+    assert.equal(stop.mock.callCount(), 1);
+    assert.equal(result.stagedBytes, 14);
+    const receipt = audit.finish(id, result);
+    assert.equal(receipt.status, 'worker_failure');
+    assert.throws(() => audit.output(id), /no published output/);
+  } finally {
+    audit.close();
+  }
 });
 
 test('cancelled executions and interrupted audit rows do not publish bytes', async (t) => {
