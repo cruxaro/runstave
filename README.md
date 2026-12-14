@@ -6,10 +6,9 @@ Runstave runs bounded WebAssembly data transformations from the command line. A 
 
 Use Node.js 24 or newer on macOS or Linux. Runstave has no runtime package dependencies.
 
-Sign in to GitHub CLI with an account that has access to the private repository.
 
 ```sh
-gh repo clone cruxaro/runstave
+git clone https://github.com/cruxaro/runstave.git
 cd runstave
 npm run examples
 node bin/runstave.js run --manifest examples/uppercase.json --input examples/sample.txt
